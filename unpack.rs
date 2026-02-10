@@ -774,37 +774,36 @@ async fn matching(params: UnpackParams, window: &Window, state: Option<tauri::St
 
             Ok(CommandResponse::new("zip volumes"))
         }
-        // "elf" => {
-        //     let mut buffer = vec![];
-        //     {
-        //         let file = File::open(file_name).map_err(CommandError::OpenFileError)?;
-        //         let mut real_size = file.metadata().map(|m| m.len()).unwrap_or(0);
-        //         let mut reader = BufReader::new(file);
+        "elf" => {
+             let mut buffer = vec![];
+             {
+                 let file = File::open(file_name).map_err(CommandError::OpenFileError)?;
+                 let mut real_size = file.metadata().map(|m| m.len()).unwrap_or(0);
+                 let mut reader = BufReader::new(file);
 
-        //         parse_archive_in_sfx(&mut reader, &mut real_size, &mut buffer).unwrap();
-        //     }
+                 parse_archive_in_sfx(&mut reader, &mut real_size, &mut buffer).unwrap();
+             }
 
-        //     let _ = window.emit("zip-pre", ZipPrepare { unpack: true });
-        //     let _ = window.emit(
-        //         "zip-started",
-        //         ZipStarted {
-        //             zip_id: 0,
-        //             show_files_count: Some(false),
-        //             files_size: Path::new(&params.path).metadata().unwrap().len() as u128,
-        //             files_count: 0,
-        //         },
-        //     );
+             let _ = window.emit("zip-pre", ZipPrepare { unpack: true });
+             let _ = window.emit(
+                 "zip-started",
+                 ZipStarted {
+                     zip_id: 0,
+                     show_files_count: Some(false),
+                     files_size: Path::new(&params.path).metadata().unwrap().len() as u128,
+                     files_count: 0,
+                 },
+             );
 
-        //     let archive_reader = Cursor::new(buffer);
-        //     let mut progress_reader = ProgressReader::new(Some(window));
-        //     progress_reader.change_reader(archive_reader);
+             let archive_reader = Cursor::new(buffer);
+             let mut progress_reader = ProgressReader::new(Some(window));
+             progress_reader.change_reader(archive_reader);
 
-        //     sevenz_rust::decompress(progress_reader, params.target).unwrap();
+             sevenz_rust::decompress(progress_reader, params.target).unwrap();
 
-        //     Ok(CommandResponse::new("7z"))
-        // }
+             Ok(CommandResponse::new("7z"))
+        }
         "exe" => {
-            // todo move the zip-prepare into the zip-started
             make_log("matching in unpack", "exe");
             let _ = window.emit("zip-pre", ZipPrepare { unpack: true });
 
@@ -911,7 +910,6 @@ async fn matching(params: UnpackParams, window: &Window, state: Option<tauri::St
             Ok(CommandResponse::new("arzip"))
         }
         "7z" => {
-            //todo: actually calculate the size of the arhive IF POSSIBLE
             let _ = window.emit(
                 "zip-started",
                 ZipStarted {
@@ -1169,8 +1167,6 @@ pub async fn unpack_file(state: tauri::State<'_, AppState>, params: &str, window
                     Err(e) => make_log("unpack 001 7z case", &format!("second atampt error with {:?}", e)),
                 }
             }
-            // fs::remove_dir_all(get_config_path_for("tmp")).unwrap();
-
             res
         },
         Some(_) => matching(params, &window, Some(state.clone())).await,
